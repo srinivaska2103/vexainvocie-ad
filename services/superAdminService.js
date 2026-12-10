@@ -2,19 +2,15 @@ import axios from 'axios';
 import { useSuperAdminStore } from '@/store/useSuperAdminStore';
 
 export const getApiBaseUrl = () => {
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    if (hostname) {
-      return `http://${hostname}:5000/api/super-admin`;
-    }
-  }
-  return process.env.NEXT_PUBLIC_API_URL 
-    ? `${process.env.NEXT_PUBLIC_API_URL}/super-admin` 
-    : 'http://localhost:5000/api/super-admin';
+  const baseUrl =
+    process.env.NEXT_PUBLIC_API_URL ||
+    'https://api.vexainvoice.vexatech.in/api';
+
+  return `${baseUrl.replace(/\/+$/, '')}/super-admin`;
 };
 
 const superAdminClient = axios.create({
-  baseURL: 'http://localhost:5000/api/super-admin',
+  baseURL: getApiBaseUrl(),
   timeout: 15000,
   headers: {
     'Content-Type': 'application/json'
@@ -22,7 +18,6 @@ const superAdminClient = axios.create({
 });
 
 superAdminClient.interceptors.request.use((config) => {
-  config.baseURL = getApiBaseUrl();
   const token = typeof window !== 'undefined' ? localStorage.getItem('vexa_super_admin_token') : null;
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
